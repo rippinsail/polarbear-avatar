@@ -1,0 +1,19 @@
+# Private Videos & persönliche Medien NIEMALS committen!
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.m4v
+*.avi
+*.mkv
+*.webm
+input/
+output/
+
+# Lokale Python-Umgebung & großes Modell-Binary
+.venv/
+venv/
+__pycache__/
+*.pyc
+face_landmarker.task
+.DS_Store
