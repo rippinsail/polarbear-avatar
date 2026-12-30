@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Eisbär-Avatar Video-Anonymisierer (100 % lokal & offline!)
+Polarbear-Avatar Video-Anonymisierer (100 % lokal & offline!)
 Überträgt Kopfbewegung (3D-Pose mit 2.5D-Parallax + Neigung) und feine
 Gesichtsmimik (Sprechen/Lip-Sync, asymmetrisches Lächeln & Stirnrunzeln,
 Blinzeln, Lach-Augen/Squint, Blickrichtung, Augenbrauen, Kussmund, Wangen)
-aus einem Video auf einen stilisierten 2D-Vektor-Eisbären.
+aus einem Video auf einen stilisierten 2D-Vektor-Polarbear.
 
 Verwendung:
-  python eisbaer_avatar.py input.mp4 output_eisbaer.mp4
-  python eisbaer_avatar.py --preview eisbaer_vorschau.png
+  python polarbear_avatar.py input.mp4 output_polarbear.mp4
+  python polarbear_avatar.py --preview polarbear_preview.png
 """
 
 import argparse
@@ -89,7 +89,7 @@ def draw_rounded_rect(d, box, radius, fill=None, outline=None, width=1):
 
 def render_polar_bear(size, expr):
     """
-    Rendert einen hochaufgelösten, weich kantengeglätteten 2D-Eisbären-Kopf
+    Rendert einen hochaufgelösten, weich kantengeglätteten 2D-Polarbear-Kopf
     als RGBA-PIL-Image.
 
     Alle *_l / *_r Keys sind bereits in BILD-Koordinaten (l = links im Bild,
@@ -154,7 +154,7 @@ def render_polar_bear(size, expr):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img, "RGBA")
 
-    # Farben (warmer, freundlicher Bilderbuch-Eisbär)
+    # Farben (warmer, freundlicher Bilderbuch-Polarbear)
     FUR_OUTLINE = (158, 173, 189, 255)
     FUR_SHADOW = (222, 231, 240, 255)
     FUR_MAIN = (247, 250, 253, 255)
@@ -340,7 +340,7 @@ def render_polar_bear(size, expr):
         d.line([(mx, nose_y + R * 0.07), (mouth_cx, philtrum_end_y)],
                fill=NOSE_COL, width=max(2, int(round(R * 0.025))))
 
-    # 6. GLÄNZENDE EISBÄREN-NASE (zuckt leicht bei Nose-Sneer!)
+    # 6. GLÄNZENDE POLARBEAR-NASE (zuckt leicht bei Nose-Sneer!)
     nrx = R * (0.18 + nose_sneer * 0.015) * (1.0 - abs(yaw) * 0.08)
     nry = R * (0.125 - nose_sneer * 0.015)
     d.ellipse([mx - nrx, nose_y - nry, mx + nrx, nose_y + nry], fill=NOSE_COL)
@@ -640,7 +640,7 @@ def _extend_profile_boundaries(cap, tracks, width, height, fps, scale, max_gap_s
     Seitenprofil >60°, das MediaPipe noch nicht initialisiert), per OpenCV CSRT +
     Haar-Profil-Validierung rückwärts bzw. vorwärts bis zum Bildrand oder Video-Start/-Ende.
     Segmente, die sauber am Bildrand ein-/austreten, bleiben unangetastet -> dort
-    verschwindet der Eisbär wie gewünscht!
+    verschwindet der Polarbear wie gewünscht!
     """
     import cv2
     import numpy as np
@@ -838,7 +838,7 @@ def _build_smoothed_timeline(tracks, width, height, fps, max_gap_sec=0.65, fade_
     """
     Erzeugt eine saubere, geglättete Timeline:
     - Kurze Tracking-Lücken (<= max_gap_sec) werden lückenlos interpoliert (0 geleakte Frames!).
-    - Bei längeren Pausen oder am Video-Anfang/-Ende verschwindet der Eisbär sauber!
+    - Bei längeren Pausen oder am Video-Anfang/-Ende verschwindet der Polarbear sauber!
     - Am Rand ein-/austretende Gesichter werden per Geschwindigkeit kurz weitergeführt
       und weich ein-/ausgeblendet, sodass kein halbes Gesicht am Rand aufblitzt.
     """
@@ -1073,10 +1073,10 @@ def process_video(input_path, output_path, model_path, scale=1.32, goggles="none
         tracks, width, height, fps, max_gap_sec=max_gap, fade_sec=fade, smooth=smooth
     )
     visible_frames = sum(1 for r in timeline if r is not None and r.get("opacity", 1.0) > 0.005)
-    print(f"  Tracking fertig: Eisbär aktiv in {visible_frames}/{len(timeline)} Frames "
-          f"({len(timeline) - visible_frames} Frames ohne Gesicht -> Eisbär ausgeblendet)")
+    print(f"  Tracking fertig: Polarbear aktiv in {visible_frames}/{len(timeline)} Frames "
+          f"({len(timeline) - visible_frames} Frames ohne Gesicht -> Polarbear ausgeblendet)")
 
-    # PASS 2: Eisbären-Avatar rendern & über Original-Video legen
+    # PASS 2: Polarbear-Avatar rendern & über Original-Video legen
     cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
     tmp_video = tempfile.NamedTemporaryFile(suffix=".mp4", delete=False).name
     fourcc = cv2.VideoWriter_fourcc(*"mp4v")
@@ -1131,15 +1131,15 @@ def process_video(input_path, output_path, model_path, scale=1.32, goggles="none
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="Eisbär-Avatar Video-Anonymisierer (100 % lokal)")
+    ap = argparse.ArgumentParser(description="Polarbear-Avatar Video-Anonymisierer (100 % lokal)")
     ap.add_argument("input", nargs="?", help="Pfad zum Eingabe-Video (.mp4/.mov)")
     ap.add_argument("output", nargs="?", help="Pfad zum Ausgabe-Video (.mp4)")
-    ap.add_argument("--preview", help="Erzeugt ein Vorschau-Bild mit 6 Eisbär-Mimiken")
+    ap.add_argument("--preview", help="Erzeugt ein Vorschau-Bild mit 6 Polarbear-Mimiken")
     ap.add_argument("--model", default=os.path.join(os.path.dirname(__file__), "face_landmarker.task"),
                     help="Pfad zu face_landmarker.task")
-    ap.add_argument("--scale", type=float, default=1.32, help="Größenfaktor des Eisbären (Standard: 1.32)")
+    ap.add_argument("--scale", type=float, default=1.32, help="Größenfaktor des Polarbears (Standard: 1.32)")
     ap.add_argument("--goggles", choices=["none", "forehead", "eyes"], default="none",
-                    help="Skibrille am Eisbär: none (Standard) | forehead (Stirn) | eyes (auf Augen)")
+                    help="Skibrille am Polarbear: none (Standard) | forehead (Stirn) | eyes (auf Augen)")
     ap.add_argument("--max-gap", type=float, default=0.65,
                     help="Maximale Tracking-Lücke in Sekunden, die überbrückt wird (Standard: 0.65)")
     ap.add_argument("--fade", type=float, default=0.18,
